@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /guests/{guestId} {
+      allow read: if true;
+
+      // Guest records are created once by admin.html when QR codes are generated.
+      allow create: if request.resource.data.keys().hasOnly(['name', 'photoCount', 'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.photoCount == 0;
+
+      // A guest may only ever bump their own photoCount by exactly 1 per write.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoCount'])
+                    && request.resource.data.photoCount == resource.data.photoCount + 1;
+
+      allow delete: if false;
+
+      match /photos/{photoId} {
+        allow read: if true;
+
+        allow create: if request.resource.data.keys().hasOnly(['url', 'storagePath', 'timestamp'])
+                      && request.resource.data.url is string
+                      && request.resource.data.storagePath is string
+                      && request.resource.data.storagePath.matches('^photos/' + guestId + '/[^/]+$');
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Passcode for gallery.html. Set this manually in the Firebase console
+    // (Firestore -> config -> settings -> passcode: "yourpasscode").
+    match /config/settings {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

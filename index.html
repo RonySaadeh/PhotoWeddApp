@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title>Wedding Photo Hunt</title>
+<style>
+  :root {
+    --cream: #fdf8f2;
+    --blush: #f3d9d4;
+    --rose: #c98a7d;
+    --deep: #5c3a3a;
+    --gold: #cfa15c;
+    --ink: #3a2e2e;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: linear-gradient(160deg, var(--cream) 0%, var(--blush) 100%);
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    color: var(--ink);
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: #fffefc;
+    border-radius: 24px;
+    padding: 32px 24px 28px;
+    box-shadow: 0 20px 50px rgba(92, 58, 58, 0.15);
+    text-align: center;
+  }
+  .eyebrow {
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--rose);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 26px;
+    margin: 0 0 4px;
+    color: var(--deep);
+    font-weight: 400;
+  }
+  .subtitle {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    color: #8a7373;
+    margin-bottom: 22px;
+  }
+  .progress-wrap {
+    margin: 18px 0 26px;
+  }
+  .progress-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    color: var(--rose);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--blush);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .prompt-box {
+    background: linear-gradient(160deg, #fff 0%, var(--cream) 100%);
+    border: 1px solid var(--blush);
+    border-radius: 18px;
+    padding: 26px 20px;
+    margin-bottom: 24px;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .prompt-text {
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--deep);
+  }
+  .capture-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px 20px;
+    background: var(--deep);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    font-size: 17px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .capture-btn:active { transform: scale(0.97); }
+  .capture-btn:disabled { opacity: 0.6; cursor: default; }
+  .status-line {
+    margin-top: 14px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    color: #8a7373;
+    min-height: 18px;
+  }
+  .status-line.error { color: #b3453d; }
+  .status-line.success { color: #4d7a52; }
+  .done-icon { font-size: 44px; margin-bottom: 6px; }
+  .bonus-btn {
+    margin-top: 14px;
+    background: none;
+    border: 1px solid var(--rose);
+    color: var(--rose);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .hidden { display: none !important; }
+  .loading, .error-state {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #8a7373;
+    font-size: 15px;
+  }
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div class="loading" id="loadingState">Finding your invitation…</div>
+
+  <div id="errorState" class="error-state hidden">
+    We couldn't find your invitation. Please double-check the link you scanned, or ask the couple for a new one.
+  </div>
+
+  <div id="mainState" class="hidden">
+    <div class="eyebrow">Photo Scavenger Hunt</div>
+    <h1 id="guestName">Hello!</h1>
+    <div class="subtitle">Help us capture the whole day, one shot at a time.</div>
+
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel">0 of 30</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-text" id="promptText">Loading your first prompt…</div>
+    </div>
+
+    <button class="capture-btn" id="captureBtn">📸 Take the photo</button>
+    <input type="file" id="fileInput" accept="image/*" capture="environment" />
+    <div class="status-line" id="statusLine"></div>
+  </div>
+
+  <div id="doneState" class="hidden">
+    <div class="done-icon">🎉</div>
+    <h1>You're done!</h1>
+    <div class="subtitle">Thank you for capturing today with us. You've taken all 30 photos.</div>
+    <button class="bonus-btn" id="bonusBtn">Keep taking bonus photos</button>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    db, storage,
+    doc, getDoc, updateDoc, collection, addDoc,
+    increment, serverTimestamp,
+    ref, uploadBytes, getDownloadURL,
+  } from "./firebase-config.js";
+  import { PROMPTS } from "./prompts.js";
+
+  const TOTAL_PROMPTS = PROMPTS.length;
+
+  const params = new URLSearchParams(window.location.search);
+  const guestId = params.get("g");
+
+  const loadingState = document.getElementById("loadingState");
+  const errorState = document.getElementById("errorState");
+  const mainState = document.getElementById("mainState");
+  const doneState = document.getElementById("doneState");
+
+  const guestNameEl = document.getElementById("guestName");
+  const progressLabel = document.getElementById("progressLabel");
+  const progressFill = document.getElementById("progressFill");
+  const promptText = document.getElementById("promptText");
+  const captureBtn = document.getElementById("captureBtn");
+  const fileInput = document.getElementById("fileInput");
+  const statusLine = document.getElementById("statusLine");
+  const bonusBtn = document.getElementById("bonusBtn");
+
+  let photoCount = 0;
+  let guestRef = null;
+
+  function showState(state) {
+    [loadingState, errorState, mainState, doneState].forEach(el => el.classList.add("hidden"));
+    state.classList.remove("hidden");
+  }
+
+  function currentPrompt(count) {
+    if (count < TOTAL_PROMPTS) return PROMPTS[count];
+    // Bonus round: cycle prompts again.
+    return PROMPTS[count % TOTAL_PROMPTS];
+  }
+
+  function renderProgress() {
+    const capped = Math.min(photoCount, TOTAL_PROMPTS);
+    progressLabel.textContent = `${capped} of ${TOTAL_PROMPTS}`;
+    progressFill.style.width = `${(capped / TOTAL_PROMPTS) * 100}%`;
+    promptText.textContent = currentPrompt(photoCount);
+  }
+
+  async function init() {
+    if (!guestId) {
+      showState(errorState);
+      return;
+    }
+    try {
+      guestRef = doc(db, "guests", guestId);
+      const snap = await getDoc(guestRef);
+      if (!snap.exists()) {
+        showState(errorState);
+        return;
+      }
+      const data = snap.data();
+      guestNameEl.textContent = `Hi, ${data.name}!`;
+      photoCount = data.photoCount || 0;
+
+      if (photoCount >= TOTAL_PROMPTS) {
+        showState(doneState);
+      } else {
+        renderProgress();
+        showState(mainState);
+      }
+    } catch (err) {
+      console.error(err);
+      showState(errorState);
+    }
+  }
+
+  function compressImage(file, maxDim = 1600, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = (e) => { img.src = e.target.result; };
+      reader.onerror = reject;
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error("Compression failed"))),
+          "image/jpeg",
+          quality
+        );
+      };
+      img.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    captureBtn.disabled = true;
+    statusLine.className = "status-line";
+    statusLine.textContent = "Uploading your photo…";
+
+    try {
+      const blob = await compressImage(file);
+      const timestamp = Date.now();
+      const storagePath = `photos/${guestId}/${timestamp}.jpg`;
+      const storageRef = ref(storage, storagePath);
+      await uploadBytes(storageRef, blob, { contentType: "image/jpeg" });
+      const url = await getDownloadURL(storageRef);
+
+      await addDoc(collection(db, "guests", guestId, "photos"), {
+        url,
+        storagePath,
+        timestamp: serverTimestamp(),
+      });
+
+      await updateDoc(guestRef, { photoCount: increment(1) });
+
+      photoCount += 1;
+      statusLine.className = "status-line success";
+      statusLine.textContent = "Got it! ✔";
+
+      if (photoCount >= TOTAL_PROMPTS) {
+        setTimeout(() => showState(doneState), 500);
+      } else {
+        renderProgress();
+      }
+    } catch (err) {
+      console.error(err);
+      statusLine.className = "status-line error";
+      statusLine.textContent = "Upload failed — please try again.";
+    } finally {
+      captureBtn.disabled = false;
+      fileInput.value = "";
+    }
+  }
+
+  captureBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+
+  bonusBtn.addEventListener("click", () => {
+    renderProgress();
+    showState(mainState);
+  });
+
+  init();
+</script>
+</body>
+</html>

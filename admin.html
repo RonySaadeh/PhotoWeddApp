@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guest QR Setup — Admin</title>
+<script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+  :root {
+    --cream: #fdf8f2;
+    --blush: #f3d9d4;
+    --rose: #c98a7d;
+    --deep: #5c3a3a;
+    --gold: #cfa15c;
+    --ink: #3a2e2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    padding: 32px 20px 80px;
+  }
+  h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    color: var(--deep);
+    margin-bottom: 4px;
+  }
+  .subtitle { color: #8a7373; margin-bottom: 28px; font-size: 14px; }
+  .panel {
+    max-width: 680px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(92,58,58,0.08);
+    margin-bottom: 32px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--deep);
+    margin-bottom: 6px;
+  }
+  textarea, input[type="text"], input[type="url"] {
+    width: 100%;
+    border: 1px solid var(--blush);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 18px;
+  }
+  textarea { min-height: 160px; resize: vertical; }
+  button {
+    background: var(--deep);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button.secondary {
+    background: none;
+    border: 1px solid var(--rose);
+    color: var(--rose);
+  }
+  .actions { display: flex; gap: 12px; align-items: center; }
+  #status { font-size: 13px; color: #8a7373; margin-top: 12px; }
+  #status.error { color: #b3453d; }
+  #status.success { color: #4d7a52; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+    max-width: 960px;
+  }
+  .guest-card {
+    background: #fff;
+    border: 1px solid var(--blush);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+  }
+  .guest-card canvas { max-width: 100%; height: auto; }
+  .guest-card .name {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    margin-top: 8px;
+    color: var(--deep);
+  }
+  .guest-card .link {
+    font-size: 10px;
+    color: #a08d8d;
+    word-break: break-all;
+    margin-top: 4px;
+  }
+
+  @media print {
+    body { padding: 0; background: #fff; }
+    .panel, h1, .subtitle, .actions, #status { display: none !important; }
+    .cards-grid { gap: 14px; }
+    .guest-card { break-inside: avoid; border: 1px dashed #ccc; }
+  }
+</style>
+</head>
+<body>
+
+  <h1>Guest QR Setup</h1>
+  <div class="subtitle">Create a guest record + printable QR card for everyone on your list.</div>
+
+  <div class="panel">
+    <label for="siteUrl">Deployed site URL</label>
+    <input type="url" id="siteUrl" placeholder="https://your-project.web.app" />
+
+    <label for="names">Guest names (one per line)</label>
+    <textarea id="names" placeholder="Jane Smith&#10;John Doe&#10;..."></textarea>
+
+    <div class="actions">
+      <button id="generateBtn">Generate QR cards</button>
+      <button class="secondary" id="printBtn">Print this page</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+
+<script type="module">
+  import { db, doc, setDoc } from "./firebase-config.js";
+
+  const siteUrlInput = document.getElementById("siteUrl");
+  const namesInput = document.getElementById("names");
+  const generateBtn = document.getElementById("generateBtn");
+  const printBtn = document.getElementById("printBtn");
+  const statusEl = document.getElementById("status");
+  const cardsGrid = document.getElementById("cardsGrid");
+
+  function slugify(name) {
+    const base = name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    const suffix = Math.random().toString(36).slice(2, 7);
+    return `${base || "guest"}-${suffix}`;
+  }
+
+  function setStatus(msg, type = "") {
+    statusEl.textContent = msg;
+    statusEl.className = type;
+  }
+
+  generateBtn.addEventListener("click", async () => {
+    const siteUrl = siteUrlInput.value.trim().replace(/\/$/, "");
+    const names = namesInput.value
+      .split("\n")
+      .map(n => n.trim())
+      .filter(Boolean);
+
+    if (!siteUrl) {
+      setStatus("Please enter the deployed site URL first.", "error");
+      return;
+    }
+    if (names.length === 0) {
+      setStatus("Please paste at least one guest name.", "error");
+      return;
+    }
+
+    generateBtn.disabled = true;
+    cardsGrid.innerHTML = "";
+    setStatus(`Creating ${names.length} guest record(s)…`);
+
+    let created = 0;
+    for (const name of names) {
+      try {
+        const guestId = slugify(name);
+        await setDoc(doc(db, "guests", guestId), {
+          name,
+          photoCount: 0,
+          createdAt: new Date().toISOString(),
+        });
+
+        const link = `${siteUrl}/index.html?g=${guestId}`;
+
+        const card = document.createElement("div");
+        card.className = "guest-card";
+        const canvas = document.createElement("canvas");
+        card.appendChild(canvas);
+        const nameEl = document.createElement("div");
+        nameEl.className = "name";
+        nameEl.textContent = name;
+        card.appendChild(nameEl);
+        const linkEl = document.createElement("div");
+        linkEl.className = "link";
+        linkEl.textContent = link;
+        card.appendChild(linkEl);
+        cardsGrid.appendChild(card);
+
+        await new Promise((resolve, reject) => {
+          window.QRCode.toCanvas(canvas, link, { width: 200, margin: 1 }, (err) => {
+            if (err) reject(err); else resolve();
+          });
+        });
+
+        created += 1;
+        setStatus(`Created ${created} of ${names.length}…`);
+      } catch (err) {
+        console.error(err);
+        setStatus(`Error creating guest "${name}": ${err.message}`, "error");
+      }
+    }
+
+    setStatus(`Done! Created ${created} guest QR card(s).`, "success");
+    generateBtn.disabled = false;
+  });
+
+  printBtn.addEventListener("click", () => window.print());
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.firebase/
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pglite-debug.log
+node_modules/
+.DS_Store
+*.log
