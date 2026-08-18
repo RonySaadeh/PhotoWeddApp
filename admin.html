@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Guest QR Setup — Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <style>
   :root {
     --cream: #fdf8f2;
@@ -86,7 +85,7 @@
     padding: 18px;
     text-align: center;
   }
-  .guest-card canvas { max-width: 100%; height: auto; }
+  .guest-card img.qr { max-width: 100%; height: auto; display: block; margin: 0 auto; }
   .guest-card .name {
     font-family: Georgia, serif;
     font-size: 17px;
@@ -169,11 +168,6 @@
       setStatus("Please paste at least one guest name.", "error");
       return;
     }
-    if (!window.QRCode) {
-      setStatus("The QR code library failed to load. Check your internet connection and reload the page, then try again.", "error");
-      return;
-    }
-
     generateBtn.disabled = true;
     cardsGrid.innerHTML = "";
     setStatus(`Creating ${names.length} guest record(s)…`);
@@ -189,11 +183,17 @@
         });
 
         const link = `${siteUrl}/index.html?g=${guestId}`;
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(link)}`;
 
         const card = document.createElement("div");
         card.className = "guest-card";
-        const canvas = document.createElement("canvas");
-        card.appendChild(canvas);
+        const img = document.createElement("img");
+        img.className = "qr";
+        img.src = qrUrl;
+        img.width = 220;
+        img.height = 220;
+        img.alt = `QR code for ${name}`;
+        card.appendChild(img);
         const nameEl = document.createElement("div");
         nameEl.className = "name";
         nameEl.textContent = name;
@@ -203,12 +203,6 @@
         linkEl.textContent = link;
         card.appendChild(linkEl);
         cardsGrid.appendChild(card);
-
-        await new Promise((resolve, reject) => {
-          window.QRCode.toCanvas(canvas, link, { width: 200, margin: 1 }, (err) => {
-            if (err) reject(err); else resolve();
-          });
-        });
 
         created += 1;
         setStatus(`Created ${created} of ${names.length}…`);
