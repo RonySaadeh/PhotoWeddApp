@@ -25,12 +25,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyAAB0oz_L-erYcEBoBHsSSs5uBbUyiJWG4",
+  authDomain: "photoweddapp.firebaseapp.com",
+  projectId: "photoweddapp",
+  storageBucket: "photoweddapp.firebasestorage.app",
+  messagingSenderId: "396501017088",
+  appId: "1:396501017088:web:3f8a4235d8838cfebaaee5",
 };
 
 const app = initializeApp(firebaseConfig);
