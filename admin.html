@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Guest QR Setup — Admin</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root {
     --cream: #fdf8f2;
@@ -121,6 +122,7 @@
 
     <div class="actions">
       <button id="generateBtn">Generate QR cards</button>
+      <button class="secondary" id="downloadPdfBtn">Download PDF</button>
       <button class="secondary" id="printBtn">Print this page</button>
     </div>
     <div id="status"></div>
@@ -134,9 +136,12 @@
   const siteUrlInput = document.getElementById("siteUrl");
   const namesInput = document.getElementById("names");
   const generateBtn = document.getElementById("generateBtn");
+  const downloadPdfBtn = document.getElementById("downloadPdfBtn");
   const printBtn = document.getElementById("printBtn");
   const statusEl = document.getElementById("status");
   const cardsGrid = document.getElementById("cardsGrid");
+
+  let generatedGuests = []; // [{ name, link, qrUrl }]
 
   function slugify(name) {
     const base = name
@@ -170,6 +175,7 @@
     }
     generateBtn.disabled = true;
     cardsGrid.innerHTML = "";
+    generatedGuests = [];
     setStatus(`Creating ${names.length} guest record(s)…`);
 
     let created = 0;
@@ -204,6 +210,7 @@
         card.appendChild(linkEl);
         cardsGrid.appendChild(card);
 
+        generatedGuests.push({ name, link, qrUrl });
         created += 1;
         setStatus(`Created ${created} of ${names.length}…`);
       } catch (err) {
@@ -217,6 +224,75 @@
   });
 
   printBtn.addEventListener("click", () => window.print());
+
+  async function fetchAsDataUrl(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to fetch QR image (${res.status})`);
+    const blob = await res.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  downloadPdfBtn.addEventListener("click", async () => {
+    if (generatedGuests.length === 0) {
+      setStatus("Generate the QR cards first, then download the PDF.", "error");
+      return;
+    }
+    if (!window.jspdf) {
+      setStatus("The PDF library failed to load. Check your connection and reload the page, then try again.", "error");
+      return;
+    }
+
+    downloadPdfBtn.disabled = true;
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: "mm", format: "a4" });
+
+    const pageW = 210, pageH = 297;
+    const marginX = 12, marginY = 14;
+    const cols = 3, rows = 4;
+    const cellW = (pageW - marginX * 2) / cols;
+    const cellH = (pageH - marginY * 2) / rows;
+    const qrSize = Math.min(cellW, cellH) * 0.55;
+    const perPage = cols * rows;
+
+    for (let i = 0; i < generatedGuests.length; i++) {
+      const guest = generatedGuests[i];
+      setStatus(`Building PDF… (${i + 1}/${generatedGuests.length})`);
+
+      if (i > 0 && i % perPage === 0) pdf.addPage();
+
+      const posInPage = i % perPage;
+      const col = posInPage % cols;
+      const row = Math.floor(posInPage / cols);
+      const x = marginX + col * cellW;
+      const y = marginY + row * cellH;
+      const qrX = x + (cellW - qrSize) / 2;
+
+      try {
+        const dataUrl = await fetchAsDataUrl(guest.qrUrl);
+        pdf.addImage(dataUrl, "PNG", qrX, y, qrSize, qrSize);
+      } catch (err) {
+        console.error(`QR image failed for "${guest.name}"`, err);
+      }
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(11);
+      pdf.setTextColor(60, 40, 40);
+      pdf.text(guest.name, x + cellW / 2, y + qrSize + 6, { align: "center", maxWidth: cellW - 4 });
+
+      pdf.setFontSize(6);
+      pdf.setTextColor(150, 130, 130);
+      pdf.text(guest.link, x + cellW / 2, y + qrSize + 10.5, { align: "center", maxWidth: cellW - 4 });
+    }
+
+    pdf.save("wedding-guest-qr-cards.pdf");
+    setStatus(`Downloaded a PDF with ${generatedGuests.length} card(s).`, "success");
+    downloadPdfBtn.disabled = false;
+  });
 </script>
 </body>
 </html>
