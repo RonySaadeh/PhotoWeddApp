@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Guest QR Setup — Admin</title>
-<script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <style>
   :root {
     --cream: #fdf8f2;
@@ -167,6 +167,10 @@
     }
     if (names.length === 0) {
       setStatus("Please paste at least one guest name.", "error");
+      return;
+    }
+    if (!window.QRCode) {
+      setStatus("The QR code library failed to load. Check your internet connection and reload the page, then try again.", "error");
       return;
     }
 
