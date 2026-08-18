@@ -5,19 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Wedding Gallery</title>
 <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #fdf8f2;
-    --blush: #f3d9d4;
-    --rose: #c98a7d;
-    --deep: #5c3a3a;
-    --gold: #cfa15c;
-    --ink: #3a2e2e;
+    --cream: #faf5ea;
+    --cream-deep: #f1e8d7;
+    --taupe: #8f8272;
+    --taupe-deep: #5f5546;
+    --brown: #6b4630;
+    --brown-deep: #4a3222;
+    --ink: #362a1f;
+    --pill: #e7e1d3;
+    --black: #1c1a17;
+    --font-script: 'Alex Brush', cursive;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --ease: cubic-bezier(.22,.61,.36,1);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-family: var(--font-serif);
     background: var(--cream);
     color: var(--ink);
   }
@@ -32,36 +41,40 @@
   }
   .gate-card {
     background: #fff;
-    border-radius: 20px;
+    border-radius: 10px;
     padding: 36px 30px;
     max-width: 360px;
     width: 100%;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(92,58,58,0.15);
+    box-shadow: 0 20px 50px rgba(28,26,23,0.15);
   }
-  .gate-card h1 { font-family: Georgia, serif; font-weight: 400; color: var(--deep); margin-bottom: 6px; }
-  .gate-card p { color: #8a7373; font-size: 14px; margin-bottom: 22px; }
+  .gate-card h1 { font-family: var(--font-script); font-weight: 400; font-size: 38px; color: var(--brown-deep); margin-bottom: 8px; }
+  .gate-card p { color: var(--taupe); font-size: 15px; margin-bottom: 22px; }
   .gate-card input {
     width: 100%;
     padding: 12px 14px;
-    border: 1px solid var(--blush);
-    border-radius: 10px;
+    border: 1px solid var(--pill);
+    border-radius: 6px;
     font-size: 16px;
+    font-family: var(--font-serif);
     text-align: center;
     letter-spacing: 0.1em;
     margin-bottom: 14px;
   }
   .gate-card button {
     width: 100%;
-    background: var(--deep);
-    color: #fff;
+    background: var(--black);
+    color: var(--cream);
     border: none;
     padding: 12px;
-    border-radius: 999px;
+    border-radius: 6px;
     font-size: 15px;
+    font-family: var(--font-serif);
     cursor: pointer;
+    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
   }
-  .gate-error { color: #b3453d; font-size: 13px; margin-top: 10px; min-height: 16px; }
+  .gate-card button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+  .gate-error { color: #a1483a; font-size: 13px; margin-top: 10px; min-height: 16px; }
 
   /* Gallery */
   #galleryApp { display: none; padding: 28px 24px 80px; }
@@ -74,25 +87,28 @@
     max-width: 1100px;
     margin: 0 auto 26px;
   }
-  header.top h1 { font-family: Georgia, serif; font-weight: 400; color: var(--deep); margin: 0; }
-  header.top .sub { color: #8a7373; font-size: 13px; }
+  header.top h1 { font-family: var(--font-script); font-weight: 400; font-size: 36px; color: var(--brown-deep); margin: 0; }
+  header.top .sub { color: var(--taupe); font-size: 14px; }
   #downloadAllBtn {
-    background: var(--gold);
-    color: #fff;
+    background: var(--black);
+    color: var(--cream);
     border: none;
-    padding: 10px 18px;
-    border-radius: 999px;
+    padding: 10px 20px;
+    border-radius: 6px;
     font-size: 13px;
+    font-family: var(--font-serif);
     cursor: pointer;
+    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
   }
+  #downloadAllBtn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.2); }
 
   .guest-section {
     max-width: 1100px;
     margin: 0 auto 40px;
     background: #fff;
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 20px 22px;
-    box-shadow: 0 10px 26px rgba(92,58,58,0.06);
+    box-shadow: 0 10px 26px rgba(28,26,23,0.06);
   }
   .guest-section .head {
     display: flex;
@@ -103,24 +119,25 @@
     margin-bottom: 14px;
   }
   .guest-section .head h2 {
-    font-family: Georgia, serif;
+    font-family: var(--font-script);
     font-weight: 400;
-    color: var(--deep);
+    color: var(--brown-deep);
     margin: 0;
-    font-size: 19px;
+    font-size: 26px;
   }
   .guest-section .head .count {
     font-size: 12px;
-    color: var(--rose);
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: var(--taupe);
+    font-family: var(--font-serif);
   }
   .guest-section .head button {
     background: none;
-    border: 1px solid var(--rose);
-    color: var(--rose);
+    border: 1px solid var(--taupe);
+    color: var(--brown-deep);
     padding: 7px 14px;
-    border-radius: 999px;
+    border-radius: 6px;
     font-size: 12px;
+    font-family: var(--font-serif);
     cursor: pointer;
   }
   .thumb-grid {
@@ -132,18 +149,18 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 6px;
     cursor: pointer;
-    background: var(--blush);
+    background: var(--pill);
   }
-  .empty-note { color: #a08d8d; font-size: 13px; }
+  .empty-note { color: var(--taupe); font-size: 13px; }
 
   /* Lightbox */
   #lightbox {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(30, 18, 18, 0.9);
+    background: rgba(28, 26, 23, 0.94);
     align-items: center;
     justify-content: center;
     z-index: 100;
@@ -154,7 +171,7 @@
     position: absolute;
     top: 18px;
     right: 24px;
-    color: #fff;
+    color: var(--cream);
     font-size: 30px;
     cursor: pointer;
     background: none;
@@ -166,11 +183,12 @@
     bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--deep);
-    color: #fff;
+    background: var(--black);
+    color: var(--cream);
     padding: 10px 20px;
-    border-radius: 999px;
+    border-radius: 6px;
     font-size: 13px;
+    font-family: var(--font-serif);
     display: none;
     z-index: 200;
   }

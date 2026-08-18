@@ -4,22 +4,31 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
 <title>Wedding Photo Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #fdf8f2;
-    --blush: #f3d9d4;
-    --rose: #c98a7d;
-    --deep: #5c3a3a;
-    --gold: #cfa15c;
-    --ink: #3a2e2e;
+    --cream: #faf5ea;
+    --cream-deep: #f1e8d7;
+    --taupe: #8f8272;
+    --taupe-deep: #5f5546;
+    --brown: #6b4630;
+    --brown-deep: #4a3222;
+    --ink: #362a1f;
+    --pill: #e7e1d3;
+    --black: #1c1a17;
+    --font-script: 'Alex Brush', cursive;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --ease: cubic-bezier(.22,.61,.36,1);
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
     padding: 0;
     min-height: 100%;
-    background: linear-gradient(160deg, var(--cream) 0%, var(--blush) 100%);
-    font-family: 'Georgia', 'Iowan Old Style', serif;
+    background: linear-gradient(160deg, var(--cream) 0%, var(--cream-deep) 100%);
+    font-family: var(--font-serif);
     color: var(--ink);
   }
   body { padding-bottom: 40px; }
@@ -31,9 +40,9 @@
     justify-content: center;
     padding: 24px;
     text-align: center;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    color: #8a7373;
-    font-size: 15px;
+    font-family: var(--font-serif);
+    color: var(--taupe);
+    font-size: 17px;
   }
   .hidden { display: none !important; }
 
@@ -42,59 +51,63 @@
     position: sticky;
     top: 0;
     z-index: 10;
-    background: linear-gradient(160deg, var(--cream) 0%, var(--blush) 100%);
-    padding: 22px 20px 16px;
+    background: linear-gradient(160deg, var(--cream) 0%, var(--cream-deep) 100%);
+    padding: 24px 20px 18px;
     text-align: center;
-    box-shadow: 0 6px 16px rgba(92, 58, 58, 0.06);
+    box-shadow: 0 6px 16px rgba(28, 26, 23, 0.06);
   }
   .eyebrow {
-    letter-spacing: 0.18em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     font-size: 11px;
-    color: var(--rose);
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    margin-bottom: 4px;
+    font-weight: 500;
+    color: var(--taupe-deep);
+    font-family: var(--font-serif);
+    margin-bottom: 6px;
   }
   h1 {
-    font-size: 24px;
-    margin: 0 0 12px;
-    color: var(--deep);
+    font-family: var(--font-script);
+    font-size: clamp(2.1rem, 9vw, 3rem);
+    line-height: 1;
+    margin: 0 0 14px;
+    color: var(--brown-deep);
     font-weight: 400;
   }
   .progress-track {
     width: 100%;
     max-width: 420px;
     margin: 0 auto;
-    height: 10px;
+    height: 8px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.7);
+    background: var(--pill);
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--gold), var(--rose));
+    background: linear-gradient(90deg, var(--brown), var(--taupe-deep));
     border-radius: 999px;
-    transition: width 0.4s ease;
+    transition: width 0.4s var(--ease);
   }
   .progress-label {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    font-size: 12px;
-    color: var(--rose);
-    margin-top: 8px;
+    font-family: var(--font-serif);
+    letter-spacing: 0.03em;
+    font-size: 13px;
+    color: var(--taupe);
+    margin-top: 9px;
   }
 
   .celebrate-banner {
     max-width: 420px;
-    margin: 14px auto 0;
-    background: linear-gradient(135deg, var(--gold), var(--rose));
-    color: #fff;
-    border-radius: 14px;
+    margin: 16px auto 0;
+    background: var(--black);
+    color: var(--cream);
+    border-radius: 6px;
     padding: 14px 18px;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    font-size: 13px;
+    font-family: var(--font-serif);
+    font-size: 14px;
     line-height: 1.4;
   }
-  .celebrate-banner strong { font-family: Georgia, serif; font-size: 15px; display: block; margin-bottom: 2px; }
+  .celebrate-banner strong { font-family: var(--font-script); font-size: 22px; font-weight: 400; display: block; margin-bottom: 2px; }
 
   /* Grid */
   .hunt-grid {
@@ -109,7 +122,7 @@
   .prompt-card {
     position: relative;
     aspect-ratio: 1 / 1;
-    border-radius: 16px;
+    border-radius: 8px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -117,36 +130,36 @@
     justify-content: center;
     text-align: center;
     padding: 10px;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-family: var(--font-serif);
     border: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
   .prompt-card.pending {
-    background: #fffefc;
-    border: 1.5px dashed var(--blush);
-    color: var(--deep);
-    transition: transform 0.12s ease, border-color 0.12s ease;
+    background: #fffdf8;
+    border: 1.5px dashed var(--taupe);
+    color: var(--ink);
+    transition: transform 0.12s var(--ease), border-color 0.12s var(--ease);
   }
-  .prompt-card.pending:active { transform: scale(0.96); border-color: var(--rose); }
+  .prompt-card.pending:active { transform: scale(0.96); border-color: var(--brown); }
   .prompt-card .num {
     position: absolute;
     top: 8px;
     left: 10px;
     font-size: 11px;
-    color: var(--rose);
+    color: var(--brown);
     font-weight: 700;
   }
   .prompt-card .camera-icon {
     font-size: 22px;
     margin-bottom: 6px;
-    opacity: 0.6;
+    opacity: 0.55;
   }
   .prompt-card .prompt-label {
-    font-size: 11.5px;
-    line-height: 1.35;
-    color: var(--deep);
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink);
   }
   .prompt-card.pending.uploading {
     opacity: 0.55;
@@ -163,7 +176,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(30,18,18,0.78) 0%, rgba(30,18,18,0.15) 55%, rgba(30,18,18,0.05) 100%);
+    background: linear-gradient(to top, rgba(28,26,23,0.82) 0%, rgba(28,26,23,0.15) 55%, rgba(28,26,23,0.05) 100%);
   }
   .prompt-card.done .num,
   .prompt-card.done .prompt-label,
@@ -177,9 +190,9 @@
     position: absolute;
     top: 8px;
     right: 10px;
-    font-size: 13px;
-    background: var(--gold);
-    color: #fff;
+    font-size: 12px;
+    background: var(--brown);
+    color: var(--cream);
     width: 20px;
     height: 20px;
     border-radius: 50%;
@@ -190,25 +203,25 @@
   }
 
   .bonus-tile {
-    background: linear-gradient(160deg, #fff 0%, var(--cream) 100%);
-    border: 1.5px dashed var(--gold);
-    color: var(--deep);
+    background: linear-gradient(160deg, #fff 0%, var(--cream-deep) 100%);
+    border: 1.5px dashed var(--brown);
+    color: var(--brown-deep);
   }
-  .bonus-tile .camera-icon { font-size: 24px; opacity: 0.8; }
+  .bonus-tile .camera-icon { font-size: 24px; opacity: 0.85; }
   .bonus-tile .prompt-label { font-weight: 600; }
 
   .status-line {
     max-width: 420px;
     margin: 16px auto 0;
     text-align: center;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    font-size: 13px;
-    color: #8a7373;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    color: var(--taupe);
     min-height: 18px;
     padding: 0 20px;
   }
-  .status-line.error { color: #b3453d; }
-  .status-line.success { color: #4d7a52; }
+  .status-line.error { color: #a1483a; }
+  .status-line.success { color: #5f6f45; }
 
   input[type="file"] { display: none; }
 
@@ -217,18 +230,18 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(30, 18, 18, 0.92);
+    background: rgba(28, 26, 23, 0.94);
     align-items: center;
     justify-content: center;
     z-index: 100;
     padding: 20px;
     flex-direction: column;
   }
-  #lightbox img { max-width: 100%; max-height: 78vh; border-radius: 10px; }
+  #lightbox img { max-width: 100%; max-height: 78vh; border-radius: 8px; }
   #lightbox .lightbox-caption {
-    color: #fff;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    font-size: 13px;
+    color: var(--cream);
+    font-family: var(--font-serif);
+    font-size: 15px;
     margin-top: 14px;
     text-align: center;
     max-width: 320px;
@@ -237,7 +250,7 @@
     position: absolute;
     top: 18px;
     right: 22px;
-    color: #fff;
+    color: var(--cream);
     font-size: 30px;
     cursor: pointer;
     background: none;

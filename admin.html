@@ -5,73 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Guest QR Setup — Admin</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #fdf8f2;
-    --blush: #f3d9d4;
-    --rose: #c98a7d;
-    --deep: #5c3a3a;
-    --gold: #cfa15c;
-    --ink: #3a2e2e;
+    --cream: #faf5ea;
+    --cream-deep: #f1e8d7;
+    --taupe: #8f8272;
+    --taupe-deep: #5f5546;
+    --brown: #6b4630;
+    --brown-deep: #4a3222;
+    --ink: #362a1f;
+    --pill: #e7e1d3;
+    --black: #1c1a17;
+    --font-script: 'Alex Brush', cursive;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --ease: cubic-bezier(.22,.61,.36,1);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-family: var(--font-serif);
     background: var(--cream);
     color: var(--ink);
     padding: 32px 20px 80px;
   }
   h1 {
-    font-family: Georgia, serif;
+    font-family: var(--font-script);
     font-weight: 400;
-    color: var(--deep);
-    margin-bottom: 4px;
+    font-size: 40px;
+    color: var(--brown-deep);
+    margin-bottom: 6px;
   }
-  .subtitle { color: #8a7373; margin-bottom: 28px; font-size: 14px; }
+  .subtitle { color: var(--taupe); margin-bottom: 28px; font-size: 15px; }
   .panel {
     max-width: 680px;
     background: #fff;
-    border-radius: 16px;
+    border-radius: 10px;
     padding: 24px;
-    box-shadow: 0 12px 30px rgba(92,58,58,0.08);
+    box-shadow: 0 12px 30px rgba(28,26,23,0.08);
     margin-bottom: 32px;
   }
   label {
     display: block;
     font-size: 13px;
+    letter-spacing: 0.04em;
     font-weight: 600;
-    color: var(--deep);
+    color: var(--brown-deep);
     margin-bottom: 6px;
   }
   textarea, input[type="text"], input[type="url"] {
     width: 100%;
-    border: 1px solid var(--blush);
-    border-radius: 10px;
+    border: 1px solid var(--pill);
+    border-radius: 6px;
     padding: 10px 12px;
-    font-size: 14px;
-    font-family: inherit;
+    font-size: 15px;
+    font-family: var(--font-serif);
     margin-bottom: 18px;
   }
   textarea { min-height: 160px; resize: vertical; }
   button {
-    background: var(--deep);
-    color: #fff;
+    background: var(--black);
+    color: var(--cream);
     border: none;
-    padding: 12px 22px;
-    border-radius: 999px;
+    padding: 0.9rem 1.6rem;
+    border-radius: 6px;
     font-size: 14px;
+    font-family: var(--font-serif);
+    letter-spacing: 0.02em;
     cursor: pointer;
+    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
   }
+  button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.2); }
   button.secondary {
     background: none;
-    border: 1px solid var(--rose);
-    color: var(--rose);
+    border: 1px solid var(--taupe);
+    color: var(--brown-deep);
   }
-  .actions { display: flex; gap: 12px; align-items: center; }
-  #status { font-size: 13px; color: #8a7373; margin-top: 12px; }
-  #status.error { color: #b3453d; }
-  #status.success { color: #4d7a52; }
+  .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #status { font-size: 13px; color: var(--taupe); margin-top: 12px; }
+  #status.error { color: #a1483a; }
+  #status.success { color: #5f6f45; }
 
   .cards-grid {
     display: grid;
@@ -81,21 +96,21 @@
   }
   .guest-card {
     background: #fff;
-    border: 1px solid var(--blush);
-    border-radius: 14px;
+    border: 1px solid var(--pill);
+    border-radius: 8px;
     padding: 18px;
     text-align: center;
   }
   .guest-card img.qr { max-width: 100%; height: auto; display: block; margin: 0 auto; }
   .guest-card .name {
-    font-family: Georgia, serif;
-    font-size: 17px;
+    font-family: var(--font-script);
+    font-size: 24px;
     margin-top: 8px;
-    color: var(--deep);
+    color: var(--brown-deep);
   }
   .guest-card .link {
     font-size: 10px;
-    color: #a08d8d;
+    color: var(--taupe);
     word-break: break-all;
     margin-top: 4px;
   }
