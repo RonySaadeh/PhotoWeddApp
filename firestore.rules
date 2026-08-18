@@ -19,10 +19,11 @@ service cloud.firestore {
       match /photos/{photoId} {
         allow read: if true;
 
-        allow create: if request.resource.data.keys().hasOnly(['url', 'storagePath', 'timestamp'])
+        allow create: if request.resource.data.keys().hasOnly(['url', 'storagePath', 'timestamp', 'promptIndex'])
                       && request.resource.data.url is string
                       && request.resource.data.storagePath is string
-                      && request.resource.data.storagePath.matches('^photos/' + guestId + '/[^/]+$');
+                      && request.resource.data.storagePath.matches('^photos/' + guestId + '/[^/]+$')
+                      && request.resource.data.promptIndex is int;
 
         allow update, delete: if false;
       }

@@ -22,55 +22,52 @@
     font-family: 'Georgia', 'Iowan Old Style', serif;
     color: var(--ink);
   }
-  body {
+  body { padding-bottom: 40px; }
+
+  .loading, .error-state {
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px 16px;
-  }
-  .card {
-    width: 100%;
-    max-width: 460px;
-    background: #fffefc;
-    border-radius: 24px;
-    padding: 32px 24px 28px;
-    box-shadow: 0 20px 50px rgba(92, 58, 58, 0.15);
+    padding: 24px;
     text-align: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #8a7373;
+    font-size: 15px;
+  }
+  .hidden { display: none !important; }
+
+  /* Header */
+  .header-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: linear-gradient(160deg, var(--cream) 0%, var(--blush) 100%);
+    padding: 22px 20px 16px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(92, 58, 58, 0.06);
   }
   .eyebrow {
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--rose);
     font-family: 'Helvetica Neue', Arial, sans-serif;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   h1 {
-    font-size: 26px;
-    margin: 0 0 4px;
+    font-size: 24px;
+    margin: 0 0 12px;
     color: var(--deep);
     font-weight: 400;
   }
-  .subtitle {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    font-size: 14px;
-    color: #8a7373;
-    margin-bottom: 22px;
-  }
-  .progress-wrap {
-    margin: 18px 0 26px;
-  }
-  .progress-label {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    font-size: 13px;
-    color: var(--rose);
-    margin-bottom: 8px;
-  }
   .progress-track {
     width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
     height: 10px;
     border-radius: 999px;
-    background: var(--blush);
+    background: rgba(255,255,255,0.7);
     overflow: hidden;
   }
   .progress-fill {
@@ -79,119 +76,218 @@
     border-radius: 999px;
     transition: width 0.4s ease;
   }
-  .prompt-box {
-    background: linear-gradient(160deg, #fff 0%, var(--cream) 100%);
-    border: 1px solid var(--blush);
-    border-radius: 18px;
-    padding: 26px 20px;
-    margin-bottom: 24px;
-    min-height: 90px;
+  .progress-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    color: var(--rose);
+    margin-top: 8px;
+  }
+
+  .celebrate-banner {
+    max-width: 420px;
+    margin: 14px auto 0;
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    color: #fff;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .celebrate-banner strong { font-family: Georgia, serif; font-size: 15px; display: block; margin-bottom: 2px; }
+
+  /* Grid */
+  .hunt-grid {
+    max-width: 720px;
+    margin: 20px auto 0;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .prompt-card {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    border: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .prompt-card.pending {
+    background: #fffefc;
+    border: 1.5px dashed var(--blush);
+    color: var(--deep);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .prompt-card.pending:active { transform: scale(0.96); border-color: var(--rose); }
+  .prompt-card .num {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 11px;
+    color: var(--rose);
+    font-weight: 700;
+  }
+  .prompt-card .camera-icon {
+    font-size: 22px;
+    margin-bottom: 6px;
+    opacity: 0.6;
+  }
+  .prompt-card .prompt-label {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--deep);
+  }
+  .prompt-card.pending.uploading {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .prompt-card.done {
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    cursor: zoom-in;
+  }
+  .prompt-card.done::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(30,18,18,0.78) 0%, rgba(30,18,18,0.15) 55%, rgba(30,18,18,0.05) 100%);
+  }
+  .prompt-card.done .num,
+  .prompt-card.done .prompt-label,
+  .prompt-card.done .check {
+    position: relative;
+    z-index: 1;
+  }
+  .prompt-card.done .num { color: rgba(255,255,255,0.85); }
+  .prompt-card.done .prompt-label { color: #fff; }
+  .prompt-card.done .check {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 13px;
+    background: var(--gold);
+    color: #fff;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 1;
   }
-  .prompt-text {
-    font-size: 20px;
-    line-height: 1.4;
+
+  .bonus-tile {
+    background: linear-gradient(160deg, #fff 0%, var(--cream) 100%);
+    border: 1.5px dashed var(--gold);
     color: var(--deep);
   }
-  .capture-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    padding: 16px 20px;
-    background: var(--deep);
-    color: #fff;
-    border: none;
-    border-radius: 999px;
-    font-size: 17px;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.15s ease;
-  }
-  .capture-btn:active { transform: scale(0.97); }
-  .capture-btn:disabled { opacity: 0.6; cursor: default; }
+  .bonus-tile .camera-icon { font-size: 24px; opacity: 0.8; }
+  .bonus-tile .prompt-label { font-weight: 600; }
+
   .status-line {
-    margin-top: 14px;
+    max-width: 420px;
+    margin: 16px auto 0;
+    text-align: center;
     font-family: 'Helvetica Neue', Arial, sans-serif;
     font-size: 13px;
     color: #8a7373;
     min-height: 18px;
+    padding: 0 20px;
   }
   .status-line.error { color: #b3453d; }
   .status-line.success { color: #4d7a52; }
-  .done-icon { font-size: 44px; margin-bottom: 6px; }
-  .bonus-btn {
-    margin-top: 14px;
-    background: none;
-    border: 1px solid var(--rose);
-    color: var(--rose);
-    padding: 10px 18px;
-    border-radius: 999px;
+
+  input[type="file"] { display: none; }
+
+  /* Lightbox */
+  #lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 18, 18, 0.92);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    flex-direction: column;
+  }
+  #lightbox img { max-width: 100%; max-height: 78vh; border-radius: 10px; }
+  #lightbox .lightbox-caption {
+    color: #fff;
     font-family: 'Helvetica Neue', Arial, sans-serif;
     font-size: 13px;
+    margin-top: 14px;
+    text-align: center;
+    max-width: 320px;
+  }
+  #lightbox .close {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    color: #fff;
+    font-size: 30px;
     cursor: pointer;
+    background: none;
+    border: none;
   }
-  .hidden { display: none !important; }
-  .loading, .error-state {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    color: #8a7373;
-    font-size: 15px;
-  }
-  input[type="file"] { display: none; }
 </style>
 </head>
 <body>
 
-<div class="card" id="card">
-  <div class="loading" id="loadingState">Finding your invitation…</div>
+<div class="loading" id="loadingState">Finding your invitation…</div>
 
-  <div id="errorState" class="error-state hidden">
-    We couldn't find your invitation. Please double-check the link you scanned, or ask the couple for a new one.
-  </div>
+<div class="error-state hidden" id="errorState">
+  We couldn't find your invitation. Please double-check the link you scanned, or ask the couple for a new one.
+</div>
 
-  <div id="mainState" class="hidden">
+<div id="mainState" class="hidden">
+  <div class="header-wrap">
     <div class="eyebrow">Photo Scavenger Hunt</div>
     <h1 id="guestName">Hello!</h1>
-    <div class="subtitle">Help us capture the whole day, one shot at a time.</div>
-
-    <div class="progress-wrap">
-      <div class="progress-label" id="progressLabel">0 of 30</div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
-      </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+    <div class="progress-label" id="progressLabel">0 of 30 captured</div>
+    <div class="celebrate-banner hidden" id="celebrateBanner">
+      <strong>You did it! 🎉</strong>
+      Thank you for capturing today with us. Keep going below for bonus shots.
     </div>
-
-    <div class="prompt-box">
-      <div class="prompt-text" id="promptText">Loading your first prompt…</div>
-    </div>
-
-    <button class="capture-btn" id="captureBtn">📸 Take the photo</button>
-    <input type="file" id="fileInput" accept="image/*" capture="environment" />
-    <div class="status-line" id="statusLine"></div>
   </div>
 
-  <div id="doneState" class="hidden">
-    <div class="done-icon">🎉</div>
-    <h1>You're done!</h1>
-    <div class="subtitle">Thank you for capturing today with us. You've taken all 30 photos.</div>
-    <button class="bonus-btn" id="bonusBtn">Keep taking bonus photos</button>
-  </div>
+  <div class="hunt-grid" id="huntGrid"></div>
+  <div class="status-line" id="statusLine"></div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" capture="environment" />
+
+<div id="lightbox">
+  <button class="close" id="lightboxClose">&times;</button>
+  <img id="lightboxImg" src="" alt="Your photo" />
+  <div class="lightbox-caption" id="lightboxCaption"></div>
 </div>
 
 <script type="module">
   import {
     db, storage,
-    doc, getDoc, updateDoc, collection, addDoc,
+    doc, getDoc, updateDoc, collection, addDoc, getDocs,
     increment, serverTimestamp,
     ref, uploadBytes, getDownloadURL,
   } from "./firebase-config.js";
   import { PROMPTS } from "./prompts.js";
 
   const TOTAL_PROMPTS = PROMPTS.length;
+  const BONUS_INDEX = -1;
 
   const params = new URLSearchParams(window.location.search);
   const guestId = params.get("g");
@@ -199,36 +295,106 @@
   const loadingState = document.getElementById("loadingState");
   const errorState = document.getElementById("errorState");
   const mainState = document.getElementById("mainState");
-  const doneState = document.getElementById("doneState");
 
   const guestNameEl = document.getElementById("guestName");
-  const progressLabel = document.getElementById("progressLabel");
   const progressFill = document.getElementById("progressFill");
-  const promptText = document.getElementById("promptText");
-  const captureBtn = document.getElementById("captureBtn");
-  const fileInput = document.getElementById("fileInput");
+  const progressLabel = document.getElementById("progressLabel");
+  const celebrateBanner = document.getElementById("celebrateBanner");
+  const huntGrid = document.getElementById("huntGrid");
   const statusLine = document.getElementById("statusLine");
-  const bonusBtn = document.getElementById("bonusBtn");
+  const fileInput = document.getElementById("fileInput");
 
-  let photoCount = 0;
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  const lightboxClose = document.getElementById("lightboxClose");
+
   let guestRef = null;
+  let completed = new Map(); // promptIndex -> photo url
+  let bonusCount = 0;
+  let pendingIndex = null; // index currently being uploaded via fileInput
 
   function showState(state) {
-    [loadingState, errorState, mainState, doneState].forEach(el => el.classList.add("hidden"));
+    [loadingState, errorState, mainState].forEach(el => el.classList.add("hidden"));
     state.classList.remove("hidden");
   }
 
-  function currentPrompt(count) {
-    if (count < TOTAL_PROMPTS) return PROMPTS[count];
-    // Bonus round: cycle prompts again.
-    return PROMPTS[count % TOTAL_PROMPTS];
+  function setStatus(msg, type = "") {
+    statusLine.textContent = msg;
+    statusLine.className = `status-line ${type}`;
   }
 
   function renderProgress() {
-    const capped = Math.min(photoCount, TOTAL_PROMPTS);
-    progressLabel.textContent = `${capped} of ${TOTAL_PROMPTS}`;
-    progressFill.style.width = `${(capped / TOTAL_PROMPTS) * 100}%`;
-    promptText.textContent = currentPrompt(photoCount);
+    const done = completed.size;
+    progressFill.style.width = `${(done / TOTAL_PROMPTS) * 100}%`;
+    progressLabel.textContent = bonusCount > 0
+      ? `${done} of ${TOTAL_PROMPTS} captured · ${bonusCount} bonus`
+      : `${done} of ${TOTAL_PROMPTS} captured`;
+    celebrateBanner.classList.toggle("hidden", done < TOTAL_PROMPTS);
+  }
+
+  function renderGrid() {
+    huntGrid.innerHTML = "";
+
+    PROMPTS.forEach((text, i) => {
+      const photoUrl = completed.get(i);
+      const card = document.createElement(photoUrl ? "div" : "button");
+      card.className = `prompt-card ${photoUrl ? "done" : "pending"}`;
+
+      if (photoUrl) {
+        card.style.backgroundImage = `url(${JSON.stringify(photoUrl)})`;
+        card.innerHTML = `
+          <span class="check">✔</span>
+          <span class="num">${i + 1}</span>
+          <span class="prompt-label">${escapeHtml(text)}</span>
+        `;
+        card.addEventListener("click", () => openLightbox(photoUrl, text));
+      } else {
+        card.innerHTML = `
+          <span class="num">${i + 1}</span>
+          <span class="camera-icon">📸</span>
+          <span class="prompt-label">${escapeHtml(text)}</span>
+        `;
+        card.addEventListener("click", () => startCapture(i));
+      }
+
+      huntGrid.appendChild(card);
+    });
+
+    if (completed.size >= TOTAL_PROMPTS) {
+      const bonusCard = document.createElement("button");
+      bonusCard.className = "prompt-card pending bonus-tile";
+      bonusCard.innerHTML = `
+        <span class="camera-icon">✨</span>
+        <span class="prompt-label">Take a bonus photo</span>
+      `;
+      bonusCard.addEventListener("click", () => startCapture(BONUS_INDEX));
+      huntGrid.appendChild(bonusCard);
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function openLightbox(url, caption) {
+    lightboxImg.src = url;
+    lightboxCaption.textContent = caption;
+    lightbox.style.display = "flex";
+  }
+  function closeLightbox() {
+    lightbox.style.display = "none";
+    lightboxImg.src = "";
+  }
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+
+  function startCapture(index) {
+    pendingIndex = index;
+    fileInput.value = "";
+    fileInput.click();
   }
 
   async function init() {
@@ -243,16 +409,22 @@
         showState(errorState);
         return;
       }
-      const data = snap.data();
-      guestNameEl.textContent = `Hi, ${data.name}!`;
-      photoCount = data.photoCount || 0;
+      guestNameEl.textContent = `Hi, ${snap.data().name}!`;
 
-      if (photoCount >= TOTAL_PROMPTS) {
-        showState(doneState);
-      } else {
-        renderProgress();
-        showState(mainState);
-      }
+      const photosSnap = await getDocs(collection(db, "guests", guestId, "photos"));
+      photosSnap.forEach(p => {
+        const data = p.data();
+        const idx = typeof data.promptIndex === "number" ? data.promptIndex : BONUS_INDEX;
+        if (idx >= 0 && idx < TOTAL_PROMPTS) {
+          if (!completed.has(idx)) completed.set(idx, data.url);
+        } else {
+          bonusCount += 1;
+        }
+      });
+
+      renderProgress();
+      renderGrid();
+      showState(mainState);
     } catch (err) {
       console.error(err);
       showState(errorState);
@@ -293,10 +465,13 @@
   }
 
   async function handleFile(file) {
-    if (!file) return;
-    captureBtn.disabled = true;
-    statusLine.className = "status-line";
-    statusLine.textContent = "Uploading your photo…";
+    if (!file || pendingIndex === null) return;
+    const index = pendingIndex;
+    pendingIndex = null;
+
+    const card = index >= 0 ? huntGrid.children[index] : huntGrid.lastElementChild;
+    if (card) card.classList.add("uploading");
+    setStatus("Uploading your photo…");
 
     try {
       const blob = await compressImage(file);
@@ -310,36 +485,28 @@
         url,
         storagePath,
         timestamp: serverTimestamp(),
+        promptIndex: index,
       });
 
       await updateDoc(guestRef, { photoCount: increment(1) });
 
-      photoCount += 1;
-      statusLine.className = "status-line success";
-      statusLine.textContent = "Got it! ✔";
-
-      if (photoCount >= TOTAL_PROMPTS) {
-        setTimeout(() => showState(doneState), 500);
+      if (index >= 0) {
+        completed.set(index, url);
       } else {
-        renderProgress();
+        bonusCount += 1;
       }
+
+      setStatus("Got it! ✔", "success");
+      renderProgress();
+      renderGrid();
     } catch (err) {
       console.error(err);
-      statusLine.className = "status-line error";
-      statusLine.textContent = "Upload failed — please try again.";
-    } finally {
-      captureBtn.disabled = false;
-      fileInput.value = "";
+      if (card) card.classList.remove("uploading");
+      setStatus("Upload failed — please try again.", "error");
     }
   }
 
-  captureBtn.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
-
-  bonusBtn.addEventListener("click", () => {
-    renderProgress();
-    showState(mainState);
-  });
 
   init();
 </script>
